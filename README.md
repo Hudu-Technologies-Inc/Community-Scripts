@@ -33,7 +33,7 @@ Collection of Hudu Community Scripts for anyone to use/run/remix/reference.
   - [(Mermaid Chart) Relationship Charts](Information-and-Visualization/Relation-Charts/)
 
 - **Magic Dashes**
-  - [Datto BCDR Magic Dash](Magic-Dash/Datto-MD/Datto-BCDR-MD.zip)
+  - [Datto BCDR Magic Dash](Magic-Dash/Datto-MD/)
   - [Axcient Magic Dash](Magic-Dash/Axcient-MD/)
 
 - **Migrations**

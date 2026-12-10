@@ -10,7 +10,7 @@ Sync Datto BCDR backup health into **Hudu**: a **Datto BCDR** Magic Dash on each
 
 | Requirement | Why |
 |-------------|-----|
-| **Windows 10 or later** | The app is a Windows desktop tool. |
+| **Windows 10 or later** (desktop experience) | The app is a Windows desktop tool. **Windows Server Core** is not supported. |
 | **Internet** | Talks to Hudu, Datto, and (first run) Microsoft / GitHub for dependency checks. |
 | **PowerShell 7.5+** | Required to run the app. On first launch it can install a current build under your Windows profile if needed. |
 | **Hudu** API user with rights to read/write **companies**, **Magic Dash**, and **assets** | Sync creates and updates dashboards and device records. |
@@ -19,6 +19,10 @@ Sync Datto BCDR backup health into **Hudu**: a **Datto BCDR** Magic Dash on each
 | **Task Scheduler** (optional) | Only if you use **automatic sync**. |
 
 On first run, the EXE unpacks its files to a temp workspace and downloads the current **HuduAPI** module from the Hudu Technologies GitHub fork.
+
+### Datto API keys
+
+Create keys in the [Datto Partner Portal](https://auth.datto.com/login) under **Admin → Integrations → API Keys**. Leave the vendor/organisation dropdown **blank**. A key scoped to one organisation cannot read the partner-wide client list this tool needs; failures often look like a permissions problem instead of a bad key.
 
 ---
 
@@ -103,7 +107,7 @@ Device assets are created/updated under **one** Hudu asset layout you bind here.
 
 ### Magic Dash cleanup
 
-Use when you need to remove **orphan or duplicate** Datto BCDR dashboards in Hudu (not routine daily use).
+Use when you need to remove **orphan or duplicate** Datto BCDR dashboards in Hudu (not routine daily use). The older script bundle could warn about unmatched companies that still had a dash; this app does not add those warnings on sync—use **Scan tiles** and **Delete selected tile** when you need to clean up.
 
 | Control | What it does |
 |---------|----------------|
@@ -147,6 +151,7 @@ Runs **`Datto-BCDR-MD.exe --scheduled`** in the background while **you are signe
 ## Upgrading
 
 - **GUI (this EXE):** Replace the EXE (and README) with the new version. If **Remember me** was on, matches and layout binding on **the same PC** usually remain under `%LOCALAPPDATA%\DATTO-BCDR-MAGIC-DASH\`.
+- **From the old script zip (`setup.ps1` / `run.ps1`):** Switch to **`Datto-BCDR-MD.exe`** and this README. Settings beside `run.ps1` are not used—connect again with **Remember me** and re-create matches if needed. If you had automatic sync, disable or delete the old scheduled task **`DATTO-BCDR-MAGIC-DASH Sync`** in Task Scheduler, then use **Save schedule** here (task name **`DATTO-BCDR-MAGIC-DASH GUI Sync`**).
 - **Old command-line `run.ps1` workflow:** Only relevant if you still use a full source tree and `config.json` beside `run.ps1`; most operators should use this EXE only.
 
 ---
