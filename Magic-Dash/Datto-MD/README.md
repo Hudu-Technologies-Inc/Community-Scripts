@@ -1,4 +1,4 @@
-# Datto BCDR Magic Dash 3.0.7
+# Datto BCDR Magic Dash
 
 Sync Datto BCDR backup health into **Hudu**: a **Datto BCDR** Magic Dash on each matched company, plus **device assets** with backup status on an asset layout you choose.
 
