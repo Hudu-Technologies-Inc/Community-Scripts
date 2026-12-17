@@ -41,7 +41,7 @@ Collection of Hudu Community Scripts for anyone to use/run/remix/reference.
   - [ITBoost → Hudu Migration](https://github.com/Hudu-Technologies-Inc/ITBoost-Hudu-Migration)
   - [ITPortal → Hudu Migration](https://github.com/Hudu-Technologies-Inc/ITPortal-Hudu-Migration)
   - [Files → Hudu Migration](https://github.com/Hudu-Technologies-Inc/Files-Hudu-Migration)
-  - [Files and Files Tree → Hudu Migration](Migrations/Files-And-FIles-Tree-Migration-GUI/)
+  - [Files and Files Tree → Hudu Migration](Migrations/Files-And-Files-Tree-Migration-GUI/)
   - [Confluence → Hudu Migration](https://github.com/Hudu-Technologies-Inc/Confluence-Hudu-Migration)
   - [PassPortal → Hudu Migration](https://github.com/Hudu-Technologies-Inc/Hudu-PassPortal-Migration)
   - [SharePoint → Hudu Migration](https://github.com/Hudu-Technologies-Inc/SharePoint-Hudu-Migrator)
