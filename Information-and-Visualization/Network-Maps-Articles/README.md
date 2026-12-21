@@ -7,7 +7,7 @@
 Have you ever wanted to visualize all your networks in Hudu as an interactive network map?
 Well, this makes doing so easy, customizable, and effortless! While fairly basic in design, it can make things much easier for our friends to conceptualize a network's topography.
 
-An article is either created or updated with related networks, vlans, zones, addressees, (and now websites)
+An article is either created or updated with related networks, vlans, zones, addressees, and Domains (shown as **Websites** in some Hudu versions)
 
 
 ### Mermaid Chart Output ***(default)***
@@ -77,14 +77,14 @@ The Mermaid renderer reuses the same palette settings where Mermaid supports the
 - `$ColorByType` sets each entity node's fill color.
 - `$ColorByStatus` sets a thicker node border for entities with a known status.
 - `$CurvyEdges` controls Mermaid's line curve style.
-- `$MaxMermaidNodes` caps Mermaid output size. Network, VLAN, zone, and asset backbone nodes are kept; address and website nodes are skipped after the cap. Defaults to `250`, and `0` disables the cap.
+- `$MaxMermaidNodes` caps Mermaid output size. Network, VLAN, zone, and asset backbone nodes are kept; address and Domain nodes are skipped after the cap. Defaults to `250`, and `0` disables the cap.
 - `$MaxAddressesPerNetwork` still caps how many IP address records are considered per network before the total Mermaid node cap is applied.
 
 Because Hudu renders Mermaid natively, this mode cannot reproduce the full custom SVG card layout or embedded SVG icons, but the generated article includes a compact legend/header so the diagrams are closer in polish to the original SVG/HTML output.
 
-### Website Links
+### Domain (Website) links
 
-The Mermaid renderer can optionally add a `Website` column for Hudu Website records related to IP addresses:
+The Mermaid renderer can optionally add a **Websites** column in the diagram (Hudu **Domains** related to IP addresses; the script still loads them with `Get-HuduWebsites`):
 
 ```powershell
 $IncludeWebsiteLinks = $true
@@ -92,7 +92,7 @@ $ResolvePublicWebsiteDns = $true
 $MaxWebsitesPerAddress = 3
 ```
 
-Website links are added when an address FQDN matches a normalized Hudu website name/host for the same company. For public networks (`network_type = 1`), the script can also resolve Hudu website A records and link websites whose DNS resolves to the IP address. This intentionally uses DNS rather than WHOIS to keep the map generation fast and avoid loose ownership matches.
+Domain links are added when an address FQDN matches a normalized Domain name or host from Hudu for the same company. For public networks (`network_type = 1`), the script can also resolve each Domain’s A records and link Domains whose DNS resolves to the IP address. This intentionally uses DNS rather than WHOIS to keep the map generation fast and avoid loose ownership matches.
 
 ### Article Naming and Updates
 
@@ -112,7 +112,7 @@ Main Entities Mapped:
 - Networks are in the center column (Green)
 - Linked/Associated assets are pulled in (Yellow)
 - IP Addresses are rightmost, tied to asset, or directly linked to network (Grey)
-- Matched Hudu Websites are shown after IP Addresses when website linking is enabled (Purple)
+- Matched Hudu Domains are shown after IP Addresses when `$IncludeWebsiteLinks` is enabled (Purple)
 
 WAN Networks and Public IP Ranges/Blocks are supported here. Really, anything that is IPV4 is supported!
 
@@ -173,4 +173,4 @@ You can also change the card color for each individual entity in the same way, i
 
 ## History
 
-July 8, 2026 - Added support for Mermaid Charts on network maps. Also added website-attachment for public-facing IP addresses that match a website in same-company.
+July 8, 2026 - Added support for Mermaid Charts on network maps. Also added Domain linking for public-facing IP addresses that match a Domain in the same company.

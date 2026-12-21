@@ -14,7 +14,7 @@ The script signs in to Microsoft Azure, reads your Hudu API key and Hudu site UR
 
 The KB article includes:
 
-- Executive Global Summary: fixed list of resource types (companies, assets, layouts, KB articles, passwords, expirations, folders, password folders, procedures, networks, websites, IP addresses, rack storages/items, VLANs, VLAN zones) with Active / Archived / Total where the API supports it.
+- Executive Global Summary: fixed list of resource types (companies, assets, layouts, KB articles, passwords, expirations, folders, password folders, procedures, networks, Domains (counted via the `/websites` API and labeled **Total Websites** in the report), IP addresses, rack storages/items, VLANs, VLAN zones) with Active / Archived / Total where the API supports it.
 
 - Per-company totals and a full Company Resource Breakdown (every company, every listed resource type, zeros included), plus per-company archived sum and grand total rows.
 
