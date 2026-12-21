@@ -21,7 +21,7 @@ All local files are written to the `output/` folder by default.
 
 ## Example
 
-A generated chart groups related objects into "parent cards" by type/layout and draws the relations between them. A small slice looks like this:
+A generated chart groups related objects into "parent cards" by type/layout and draws the relations between them. Hudu **Domains** (the same record type as **Websites**) still appear on cards labeled **Website** in the diagram below. A small slice looks like this:
 
 ```mermaid
 flowchart LR
@@ -115,7 +115,7 @@ Setup is easy. There are lots of customization options, but the essentials are p
 - `$GroupLargeMapsByConnectedSection` — set to `$false` to disable splitting large maps into sections. Defaults to `$true`.
 - `$MinConnectedSectionSize` — the minimum number of nodes a connected cluster must have before it earns its own numbered section. Smaller clusters are merged into shared per-layout parent cards instead, which pulls like-layout assets together and cuts down on scattered one- and two-node sections. Raise it for more consolidation (fewer, larger cards); set it to `1` to give every cluster its own section like before. Defaults to `5`.
 - `$OptimizeLayoutOrdering` — when `$true`, orders the cards (and the nodes inside them) by a pseudo-distance seriation so strongly connected items sit next to each other and relationship lines stay short. Set to `$false` to fall back to plain alphabetical ordering. Defaults to `$true`. See [Keeping relationship lines short](#keeping-relationship-lines-short-pseudo-distance-ordering).
-- `$ScopeObjectTypes` — the object types included in relation maps. Starts with every supported type; remove any you don't want to chart. Supported types: `Asset`, `Article`, `AssetPassword`, `Procedure`, `Website`, `Company`, `Network`, `Vlan`, `VlanZone`, `IpAddress`, `RackStorage`.
+- `$ScopeObjectTypes` — the object types included in relation maps. Starts with every supported type; remove any you don't want to chart. Hudu Domains use the API/object type name `Website` here (Websites in older Hudu UI). Supported types: `Asset`, `Article`, `AssetPassword`, `Procedure`, `Website`, `Company`, `Network`, `Vlan`, `VlanZone`, `IpAddress`, `RackStorage`.
 - `$IncludeGlobalArticles` — include global (non-company) knowledge base articles. Defaults to `$true`.
 - `$IncludeArchivedAssets` — include archived assets. Defaults to `$true`.
 

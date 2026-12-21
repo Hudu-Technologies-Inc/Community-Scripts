@@ -1,6 +1,6 @@
 # halosync
 
-Sync Hudu websites into Halo PSA
+Sync Hudu Domains (shown as **Websites** in some Hudu versions) into Halo PSA
 
 ## Prerequisites
 
@@ -47,7 +47,7 @@ and will finish with a summary
 Halo stores notes as **plain text** (HTML links are not rendered). The sync builds a consistent layout:
 
 - **Overview** — Hudu ID, company, domain, live website URL, Hudu record URL
-- **Notes from Hudu** — original website notes (if any)
+- **Notes from Hudu** — original Domain notes from the Hudu record (if any)
 - **Monitoring (Hudu)** — DNS/SSL/WHOIS flags and timestamps from Hudu
 - **Live DNS lookup** — optional (`SYNC_LIVE_DNS=1`), SPF/DMARC/TXT/MX from Cloudflare DoH
 - **Expirations** — matched Hudu expirations (domain, SSL, etc.)
