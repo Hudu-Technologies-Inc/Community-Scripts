@@ -35,7 +35,7 @@ Collection of Hudu Community Scripts for anyone to use/run/remix/reference.
 - **Magic Dashes**
   - [Datto BCDR Magic Dash](Magic-Dash/Datto-MD/)
   - [Axcient Magic Dash](Magic-Dash/Axcient-MD/)
-  - [ConnectWise Manage Magic Dash](Magic-Dash/CW-PS-Connector/)
+  - [ConnectWise Manage Magic Dash](Magic-Dash/CW-PSA-Connector/)
 
 - **Migrations**
   - [ITGlue → Hudu Migration](https://github.com/Hudu-Technologies-Inc/ITGlue-Hudu-Migration/blob/main/README.md)
