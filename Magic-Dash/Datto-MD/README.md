@@ -1,164 +1,212 @@
 # Datto BCDR Magic Dash
 
-Sync Datto BCDR backup health into **Hudu**: a **Datto BCDR** Magic Dash on each matched company, plus **device assets** with backup status on an asset layout you choose.
-
-**In the ZIP:** this file and `Datto-BCDR-MD.exe` only. No API keys, passwords, or customer data. Copy both to any folder (Desktop, IT tools share, etc.) and run the EXE from there.
-
----
-
-## Before you start
-
-| Requirement | Why |
-|-------------|-----|
-| **Windows 10 or later** (desktop experience) | The app is a Windows desktop tool. **Windows Server Core** is not supported. |
-| **Internet** | Talks to Hudu, Datto, and (first run) Microsoft / GitHub for dependency checks. |
-| **PowerShell 7.5+** | Required to run the app. On first launch it can install a current build under your Windows profile if needed. |
-| **Hudu** API user with rights to read/write **companies**, **Magic Dash**, and **assets** | Sync creates and updates dashboards and device records. |
-| **Hudu URL** + **API key** | You enter these in the app (example: `https://your-hudu.example.com`). |
-| **Datto BCDR REST API** **public** and **private** keys | Enter separately in the app (not one combined field). |
-| **Task Scheduler** (optional) | Only if you use **automatic sync**. |
-
-On first run, the EXE unpacks its files to a temp workspace and downloads the current **HuduAPI** module from the Hudu Technologies GitHub fork.
-
-### Datto API keys
-
-Create keys in the [Datto Partner Portal](https://auth.datto.com/login) under **Admin → Integrations → API Keys**. Leave the vendor/organisation dropdown **blank**. A key scoped to one organisation cannot read the partner-wide client list this tool needs; failures often look like a permissions problem instead of a bad key.
+This tool copies Datto BCDR backup health into **Hudu**. Each matched company gets a
+**Magic Dash** tile showing backup status at a glance, plus optional **device assets**
+with per-machine backup detail.
 
 ---
 
-## Screen 1 — Connect to Hudu and DattoBCDR
+## Read this first
 
-| Field / control | What it does |
-|-----------------|--------------|
-| **Hudu instance URL** | Full URL of your Hudu site (e.g. `https://your-hudu.example.com`). |
-| **Hudu API key** | From Hudu → API keys. |
-| **Datto public key** | From Datto BCDR API credentials. |
-| **Datto private key** | Paired with the public key; kept separate for clarity. |
-| **Remember me on this Windows computer** | Saves connection details with **Windows DPAPI** under `%LOCALAPPDATA%\DATTO-BCDR-MAGIC-DASH\`. **Required** for **automatic sync**. Without it, you re-enter keys each launch (unless you connect again and check Remember me). |
-| **Connect** | Tests Hudu and Datto, then opens the main workspace. Status text under the button shows progress or errors. |
+**Run the application as administrator if you want the sync to run while you are signed
+out, the screen is locked, or nobody is logged in.**
 
----
+Right-click `Datto-BCDR-MD.exe` → **Run as administrator**, then save your schedule. Do
+that once and the sync keeps running whenever the PC is powered on.
 
-## Screen 2 — Company matching (main window)
+If you skip this, everything still works — but Windows will only let the sync run **while
+you are signed in**. That is the single most common reason a dashboard silently goes stale
+for weeks. The app tells you which mode you are in: click **Check schedule** and it says
+either *"Runs whether or not you are signed in"* or *"Runs ONLY while you are signed in"*.
 
-**Top line** — Shows that you are connected (including HuduAPI version when available).
-
-**Center — two lists**
-
-| List | What it shows |
-|------|----------------|
-| **Hudu companies** | All companies from Hudu (scroll to browse). |
-| **Datto BCDR clients** | All Datto BCDR clients (scroll to browse). |
-
-**How matching works**
-
-1. Select **one** Hudu company and **one** Datto client.
-2. Click **Match selected**.
-3. Matched rows stay **highlighted in blue** and show which partner they are linked to.
-4. Click a matched row on either side to focus that pair.
-5. To change a pair, use **Unmatch selected**, then match again.
-
-**Buttons (top of matching area)**
-
-| Button | What it does |
-|--------|----------------|
-| **Match selected** | Saves a new Hudu ↔ Datto pair. Both sides must be selected; each company/client can only be in one active match. |
-| **Unmatch selected** | Removes the saved pair for the current selection so you can match differently. |
-| **Connection settings** | Returns to the connect screen (change URL/keys or Remember me). |
-
-**Status line** — Shows **Working…** during operations, then a short result (sync counts, errors, schedule info, etc.).
-
-You must have **at least one match** before **Sync now** is useful. Repeat matching for every customer you want on the dash.
+See [Running while signed out](#running-while-signed-out) for the full explanation.
 
 ---
 
-## Right panel — Sync, layout, cleanup, schedule
+## What you need
 
-### Sync
+- **Windows 10 or later.**
+- **Internet access** to Hudu, Datto, and GitHub.
+- **PowerShell 7.5 or later.** If it is already installed, the app uses it and downloads
+  nothing. If it is missing, the app installs it using **winget**, or Microsoft's signed
+  installer when running as an administrator. Installing it yourself first from
+  <https://aka.ms/powershell> skips this step entirely.
+- **A Hudu API key**, from an account that can read and write companies, Magic Dash tiles,
+  and assets — plus your Hudu address, for example `https://your-hudu.example.com`.
+- **Datto BCDR API keys** — the **public** and **private** key, entered separately.
+- **Administrator rights**, if you want automatic sync to run while signed out.
 
-| Control | What it does |
-|---------|----------------|
-| **Sync now** | For **all saved matches**, updates **Magic Dash** tiles and **device assets** in Hudu. Asks for confirmation first. Large fleets may take several minutes. Results show tiles updated and assets created/updated/archived. |
+The ZIP contains only this README and `Datto-BCDR-MD.exe`. No API keys or customer data
+are included.
 
-### Sync timing
+### Where to put the EXE
 
-These settings affect how the **Magic Dash** looks (stale backup wording and time display). They are saved per Hudu/Datto connection on this PC.
+Put it somewhere permanent and local, such as `C:\Tools\` or `C:\ProgramData\Datto-BCDR-MD\`.
 
-| Control | What it does |
-|---------|----------------|
-| **Stale backup threshold (hours, 1–720)** | How old a backup can be before the dash treats it as stale. Default **24**. |
-| **Display time zone** | Time zone used when showing times on the dash. Defaults to your PC’s zone. |
-| **Save sync settings** | Writes the values above to local settings (used on the next sync). |
+The scheduled task records the exact path of the EXE. If the file later moves, gets
+deleted, or stops being available, the task fails quietly and the dashboard stops updating.
 
-### Hudu asset layout
-
-Device assets are created/updated under **one** Hudu asset layout you bind here.
-
-| Control | What it does |
-|---------|----------------|
-| **Status text** (above layout dropdown) | Shows whether a layout is bound and its ID. |
-| **Layout dropdown** | Lists layouts after you load them; pick one to bind or repair. |
-| **Load layouts** | Refreshes the list from Hudu and shows the current binding. |
-| **Repair and bind** | Activates the **selected** layout for this tool, adds any **missing Datto BCDR table fields** (including **Asset Details** if needed), and saves the binding. Confirms before making changes. |
-| **New layout name** | Name for a brand-new layout in Hudu. |
-| **Create and bind** | Creates that layout in Hudu, binds it, and adds required fields. Confirms first. |
-
-**Sync now** can update tiles without assets if no layout is bound; binding a layout enables device asset sync.
-
-### Magic Dash cleanup
-
-Use when you need to remove **orphan or duplicate** Datto BCDR dashboards in Hudu (not routine daily use). The older script bundle could warn about unmatched companies that still had a dash; this app does not add those warnings on sync—use **Scan tiles** and **Delete selected tile** when you need to clean up.
-
-| Control | What it does |
-|---------|----------------|
-| **Scan tiles** | Searches Hudu companies for Datto BCDR Magic Dashes and fills the dropdown. |
-| **Dropdown** | Pick a specific tile to remove. |
-| **Delete selected tile** | Permanently deletes the selected Magic Dash. **Confirmation required.** |
-
-### Automatic sync
-
-Runs **`Datto-BCDR-MD.exe --scheduled`** in the background while **you are signed in** to Windows. Uses the same matches and settings as manual sync.
-
-| Control | What it does |
-|---------|----------------|
-| **Interval in hours (1–48)** | How often the task repeats (default **24**). |
-| **Save schedule** | Creates or updates Windows Task Scheduler job **`DATTO-BCDR-MAGIC-DASH GUI Sync`** pointing at **this** EXE path. Requires **Remember me** and a successful connect. |
-| **Check schedule** | Shows whether the task exists, its state, and **next run** time. |
-| **Disable** | Removes the scheduled task for this app. Confirmation required. |
-
-**Important:** If you move the EXE to a new folder, open it from the new location and click **Save schedule** again so the task points at the right path.
+**Avoid OneDrive, Desktop, and Downloads.** A OneDrive folder is the worst case: Files
+On-Demand can make the EXE unavailable on disk even though it still appears in Explorer,
+and the scheduled task then fails every time with nothing obvious to see.
 
 ---
 
-## Recommended first-time setup
+## First-time setup
 
-1. Run **`Datto-BCDR-MD.exe`** from the folder where you keep it.
-2. Enter Hudu URL, Hudu API key, Datto public key, Datto private key. Turn on **Remember me** if you want saved credentials or automatic sync.
-3. Click **Connect** and wait for the workspace.
-4. **Hudu asset layout:** enter a name (e.g. `Datto BCDR Devices`) → **Create and bind**, or **Load layouts** → select one → **Repair and bind**.
-5. **Company matching:** pick one Hudu company and one Datto client → **Match selected**. Repeat for each customer.
-6. Click **Sync now** → confirm → in Hudu, open a company and check the **Datto BCDR** Magic Dash.
-7. (Optional) Set **Interval in hours** → **Save schedule** → **Check schedule** to verify next run.
+1. **Right-click `Datto-BCDR-MD.exe` → Run as administrator.**
+   (A normal double-click is fine if you do not need the sync to run while signed out.)
+
+2. Enter your **Hudu URL**, **Hudu API key**, **Datto public key**, and **Datto private
+   key**. Tick **Remember me** — this is required for automatic sync.
+
+3. Click **Connect** and wait for the main window.
+
+4. Under **Hudu asset layout**, either type a name such as `Datto BCDR Devices` and click
+   **Create and bind**, or click **Load layouts**, pick an existing one, and click
+   **Repair and bind**. The app adds the field it needs if the layout does not have it.
+
+5. Under **Company matching**, select one Hudu company and one Datto client, then click
+   **Match selected**. Repeat for each customer. One Hudu company pairs with one Datto
+   client.
+
+6. Click **Sync now** and confirm. Open that company in Hudu — the **Datto BCDR** Magic
+   Dash tile should be there.
+
+7. Set **Interval in hours** and click **Save schedule**.
+
+8. Click **Check schedule** and confirm it says *"Runs whether or not you are signed in"*.
+   If it says *"Runs ONLY while you are signed in"*, close the app, reopen it as an
+   administrator, and click **Save schedule** again — it upgrades the existing task.
 
 ---
 
-## Datto health and “Attention needed”
+## What each part of the app does
 
-**Archived**, **Paused**, and **Parked** Datto assets are treated as intentionally inactive. They do **not** increase **Attention needed** on the company tile. Real problems (stale backups, appliance issues, unprotected volumes, etc.) still show as warnings.
+| Area | What it does |
+|------|--------------|
+| **Connection** | Where you enter your Hudu and Datto keys. **Remember me** saves them encrypted with Windows DPAPI under `%LOCALAPPDATA%\DATTO-BCDR-MAGIC-DASH\`. Keys never leave the machine. |
+| **Company matching** | Pairs one Hudu company with one Datto BCDR client. At least one pair is required before syncing. |
+| **Sync now** | Updates the Magic Dash tile and device assets for every saved pair. |
+| **Sync timing** | **Stale backup threshold** (hours) decides when a backup is shown as old. **Display time zone** controls how times are shown on the tile. Click **Save sync settings** to apply. |
+| **Hudu asset layout** | The layout device assets are created under. **Create and bind** makes a new one; **Repair and bind** adapts an existing one. |
+| **Automatic sync** | Runs the sync on a schedule, every 1 to 48 hours. Needs **Remember me**. **Save schedule** creates it, **Check schedule** reports its status, **Disable** removes it. |
+| **Magic Dash cleanup** | **Scan tiles** lists Datto BCDR tiles across Hudu. **Delete selected tile** removes one, after confirmation. |
+
+---
+
+## Running while signed out
+
+For the dashboard to keep refreshing when nobody is at the computer, the scheduled task has
+to run as **SYSTEM** — a Windows account that needs no one signed in. **Only an
+administrator can create a task like that**, which is why running the app as administrator
+matters.
+
+**With administrator rights** — the sync runs whenever the PC is on. Signed in, signed out,
+screen locked, different user logged in: it does not matter.
+
+**Without administrator rights** — the app still creates a working schedule, but Windows
+restricts it to running only while you personally are signed in. Sign out and the sync
+stops until you sign back in.
+
+To fix a schedule that is signed-in only, close the app, reopen it as an administrator, and
+click **Save schedule** again. It upgrades the existing task in place; you do not need to
+remove anything first.
+
+### If you use a Microsoft Entra ID (Azure AD) account
+
+This matters even more. For Entra ID accounts, Windows cannot run a scheduled task for a
+signed-out user at all unless the task runs as SYSTEM. Without administrator rights, the
+sync will only ever run while you are signed in.
+
+### What it cannot do
+
+The computer must be **powered on**. No scheduled task of any kind runs while a machine is
+shut down, asleep, or hibernating. A run missed that way starts automatically once the PC
+is back on.
+
+---
+
+## Logs
+
+Every run writes its own log file here:
+
+```
+%LOCALAPPDATA%\DATTO-BCDR-MAGIC-DASH\logs
+```
+
+Copy that line exactly, paste it into the address bar of File Explorer, and press Enter —
+Windows expands `%LOCALAPPDATA%` to your own account's local application data folder and
+opens the logs folder directly.
+
+That folder lives inside `AppData`, which Windows hides by default. Pasting the path is far
+easier than trying to click your way to it.
+
+File names say what ran:
+
+| Name starts with | Written by |
+|------------------|------------|
+| `Gui-` | the application window, including each sign-in |
+| `ScheduledSync-` | an automatic run from the schedule |
+| `Bootstrap-` | start-up, before the main application loads |
+
+Each log records when the run started, which account it ran under (including whether it was
+SYSTEM), every Hudu and Datto call with its result and how long it took, every warning and
+error, and a final line saying whether the run succeeded.
+
+**Your API keys are never written to a log.** Keys and instance addresses are replaced with
+`[REDACTED]`, and web addresses have their query text removed.
+
+**Logs older than 20 days are deleted automatically** at the start of each run. There is
+nothing to clean up by hand and the folder cannot grow out of control.
+
+When the sync runs as SYSTEM, its log is still written to the folder belonging to the
+person who set up the schedule — so it is where you would expect to find it.
+
+---
+
+## How backup health is decided
+
+Datto assets that are **Archived**, **Paused**, or **Parked** are treated as intentionally
+inactive. They do not count toward **Attention needed** on the tile. Genuine problems —
+stale backups, appliance faults, unprotected volumes — are still reported as warnings.
+
+The **Stale backup threshold** you set controls how old a backup must be before it counts
+as stale.
+
+---
+
+## If something goes wrong
+
+**The dashboard stopped updating.**
+Open the newest `ScheduledSync-*` log in the logs folder. It names the cause directly: an
+expired API key, an unreachable Hudu instance, or a schedule that only runs while signed
+in. Also check the EXE is still where it was when you saved the schedule.
+
+**Check schedule says "Runs ONLY while you are signed in".**
+Close the app, reopen it as an administrator, click **Save schedule** again.
+
+**"Access to the path ... is denied" or a complaint about the application data folder.**
+Usually **Controlled folder access** (Windows Security → Virus & threat protection →
+Ransomware protection). Allow `Datto-BCDR-MD.exe` through it, or install PowerShell 7
+yourself from <https://aka.ms/powershell> beforehand.
+
+**Save schedule failed.**
+Make sure you are signed in as the same Windows user who created the task, and that
+Task Scheduler is available on the machine.
+
+**The sync takes a long time.**
+That is normal on large fleets — time grows with the number of matched companies and
+devices. Several minutes is not unusual.
 
 ---
 
 ## Upgrading
 
-- **GUI (this EXE):** Replace the EXE (and README) with the new version. If **Remember me** was on, matches and layout binding on **the same PC** usually remain under `%LOCALAPPDATA%\DATTO-BCDR-MAGIC-DASH\`.
-- **From the old script zip (`setup.ps1` / `run.ps1`):** Switch to **`Datto-BCDR-MD.exe`** and this README. Settings beside `run.ps1` are not used—connect again with **Remember me** and re-create matches if needed. If you had automatic sync, disable or delete the old scheduled task **`DATTO-BCDR-MAGIC-DASH Sync`** in Task Scheduler, then use **Save schedule** here (task name **`DATTO-BCDR-MAGIC-DASH GUI Sync`**).
-- **Old command-line `run.ps1` workflow:** Only relevant if you still use a full source tree and `config.json` beside `run.ps1`; most operators should use this EXE only.
+Replace `Datto-BCDR-MD.exe` with the new one, in the same folder. Your saved connection,
+company matches, layout binding, and schedule are kept — they live under `%LOCALAPPDATA%`,
+not next to the EXE.
 
----
-
-## Support notes
-
-- More matched companies and devices = longer **Sync now** and scheduled runs.
-- If **Save schedule** fails, use the same Windows user that will run the sync, ensure Task Scheduler is available, and run **Save schedule** from the EXE’s **current** folder path.
-- **Disable** automatic sync before uninstalling or if you no longer want background updates.
-- Credentials and matches live only on **this computer** in `%LOCALAPPDATA%\DATTO-BCDR-MAGIC-DASH\` (when Remember me is used). They are **not** inside the ZIP or EXE you distribute to others.
+If you replace the EXE but keep it at the same path, the existing schedule keeps working.
+If you move it, open the app and click **Save schedule** again so the task points at the
+new location.
